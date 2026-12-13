@@ -28,7 +28,7 @@ func (f *fakeHost) DoHTTP(req HTTPRequest) (HTTPResponse, error) {
 	if f.http != nil {
 		return f.http(req)
 	}
-	return HTTPResponse{StatusCode: 200, Body: []byte(`{"five_hour":{"utilization":0.1}}`)}, nil
+	return HTTPResponse{StatusCode: 200, Body: []byte(`{"five_hour":{"utilization":10}}`)}, nil
 }
 
 func TestPollFetchesClaudeAndIsolates429(t *testing.T) {
@@ -47,7 +47,7 @@ func TestPollFetchesClaudeAndIsolates429(t *testing.T) {
 			if strings.Contains(strings.Join(req.Headers["Authorization"], ""), "tok-rl") {
 				return HTTPResponse{StatusCode: 429, Body: []byte(`rate`)}, nil
 			}
-			return HTTPResponse{StatusCode: 200, Body: []byte(`{"five_hour":{"utilization":0.3,"resets_at":"2026-08-30T01:00:00Z"}}`)}, nil
+			return HTTPResponse{StatusCode: 200, Body: []byte(`{"five_hour":{"utilization":30,"resets_at":"2026-08-30T01:00:00Z"}}`)}, nil
 		},
 	}
 	accounts, creds, err := Poll(host, DefaultConfig())

@@ -7,7 +7,7 @@ import (
 )
 
 func TestParseClaudeWindows(t *testing.T) {
-	body := []byte(`{"five_hour":{"utilization":0.2,"resets_at":"2026-08-30T01:00:00Z"},"seven_day":{"utilization":0.5,"resets_at":"2026-09-01T00:00:00Z"}}`)
+	body := []byte(`{"five_hour":{"utilization":20,"resets_at":"2026-08-30T01:00:00Z"},"seven_day":{"utilization":50,"resets_at":"2026-09-01T00:00:00Z"}}`)
 	got := ParseWindows("claude", body)
 	if len(got) != 2 {
 		t.Fatalf("len=%d %#v", len(got), got)
@@ -245,4 +245,11 @@ func contains(ids []string, want string) bool {
 		}
 	}
 	return false
+}
+
+func TestParseClaudeOnePercentIsNotExhausted(t *testing.T) {
+	got := ParseWindows("claude", []byte(`{"five_hour":{"utilization":1},"seven_day":{"utilization":100}}`))
+	if len(got) != 2 || math.Abs(got[0].UsedRatio-0.01) > 1e-9 || math.Abs(got[0].RemainingRatio-0.99) > 1e-9 || got[1].UsedRatio != 1 {
+		t.Fatalf("%#v", got)
+	}
 }

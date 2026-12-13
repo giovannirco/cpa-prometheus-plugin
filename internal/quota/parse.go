@@ -117,7 +117,9 @@ func parseClaude(payload map[string]any) []Window {
 		if window == nil {
 			continue
 		}
-		used := ratio(window["utilization"])
+		// Anthropic /api/oauth/usage reports utilization in percent (0-100):
+		// ratio() would read 1 (= 1%) as 100% used. Upstream issue #5.
+		used := percentRatio(window["utilization"])
 		out = append(out, Window{
 			ID:             key,
 			UsedRatio:      used,
@@ -135,7 +137,7 @@ func parseClaude(payload map[string]any) []Window {
 			if id == "" {
 				continue
 			}
-			used := ratio(firstValue(item["utilization"], item["used_percent"], item["used"]))
+			used := percentRatio(firstValue(item["utilization"], item["used_percent"], item["used"]))
 			out = append(out, Window{ID: slug(id), UsedRatio: used, RemainingRatio: inverse(used), ResetUnix: unixTime(firstValue(item["resets_at"], item["reset_at"]))})
 		}
 	}
