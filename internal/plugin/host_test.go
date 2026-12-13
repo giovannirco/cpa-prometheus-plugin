@@ -134,7 +134,7 @@ func TestHostAuthGetRuntimeDecodesModelStates(t *testing.T) {
 }
 
 func TestDoHTTPUnmarshalsCPAShapedHostResult(t *testing.T) {
-	body := []byte(`{"five_hour":{"utilization":0.2,"resets_at":"2026-08-30T01:00:00Z"}}`)
+	body := []byte(`{"five_hour":{"utilization":20,"resets_at":"2026-08-30T01:00:00Z"}}`)
 	hostResult, err := json.Marshal(cpaHTTPResponse{StatusCode: 200, Body: body})
 	if err != nil {
 		t.Fatal(err)
@@ -163,7 +163,7 @@ func TestDoHTTPUnmarshalsCPAShapedHostResult(t *testing.T) {
 }
 
 func TestPollThroughCallbackHostWritesQuotaGauges(t *testing.T) {
-	quotaBody := []byte(`{"five_hour":{"utilization":0.25,"resets_at":"2026-08-30T01:00:00Z"}}`)
+	quotaBody := []byte(`{"five_hour":{"utilization":25,"resets_at":"2026-08-30T01:00:00Z"}}`)
 	httpResult, err := json.Marshal(cpaHTTPResponse{StatusCode: 200, Body: quotaBody})
 	if err != nil {
 		t.Fatal(err)
